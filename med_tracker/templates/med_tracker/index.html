@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PillTracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #e9ecef;
+            color: #212529;
+            line-height: 1.5;
+        }
+
+        /* Layout */
+        .app {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #0a58ca;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #bb2d3b;
+        }
+
+        /* Cards */
+        .cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #dee2e6;
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .card .time {
+            color: #6c757d;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .status-badge.taken {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .status-badge.not-taken {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .card-btn {
+            width: 100%;
+            background: #0a58ca;
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .card-btn:hover:not(:disabled) {
+            background: #0b5ed7;
+        }
+
+        .card-btn:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+        }
+
+        /* Messages */
+        .messages {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1000;
+        }
+
+        .message {
+            background: white;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 0.5rem;
+            border-left: 4px solid;
+            animation: slideIn 0.3s ease;
+        }
+
+        .message.success {
+            border-left-color: #198754;
+            color: #0f5132;
+        }
+
+        .message.warning {
+            border-left-color: #ffc107;
+            color: #997404;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Calendar */
+        .calendar-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #dee2e6;
+        }
+
+        .calendar-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .calendar-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .calendar-header p {
+            color: #6c757d;
+            font-size: 0.875rem;
+        }
+
+        .month {
+            margin-bottom: 2rem;
+        }
+
+        .month h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #495057;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+
+        th {
+            padding: 0.75rem 0.25rem;
+            text-align: center;
+            color: #6c757d;
+            font-weight: 500;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        td {
+            padding: 0.5rem 0.25rem;
+            text-align: center;
+            border: 1px solid #e9ecef;
+            cursor: pointer;
+            transition: background 0.2s;
+            vertical-align: middle;
+        }
+
+        td:hover {
+            background: #f8f9fa;
+        }
+
+        .day-cell {
+            font-weight: 500;
+        }
+
+        .day-number {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .med-icons {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        .icon-morning-taken {
+            color: #198754;
+            font-weight: 500;
+        }
+
+        .icon-morning-not {
+            color: #adb5bd;
+        }
+
+        .icon-evening-taken {
+            color: #0a58ca;
+            font-weight: 500;
+        }
+
+        .icon-evening-not {
+            color: #adb5bd;
+        }
+
+        td.taken-morning {
+            background: #e7f5e9;
+        }
+
+        td.taken-evening {
+            background: #e7f1ff;
+        }
+
+        td.both-taken {
+            background: #cfe2ff;
+        }
+
+        .empty-cell {
+            background: #f8f9fa;
+            cursor: default;
+        }
+
+        .empty-cell:hover {
+            background: #f8f9fa;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .modal-header {
+            margin-bottom: 1rem;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-date {
+            color: #6c757d;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .modal-btn-primary {
+            background: #0a58ca;
+            color: white;
+        }
+
+        .modal-btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .modal-btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .app {
+                padding: 1rem;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            td {
+                padding: 0.25rem;
+                font-size: 0.75rem;
+            }
+
+            .med-icons {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <h1>💊 PillTracker</h1>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">Выйти</button>
+            </form>
+        </div>
+
+        <div class="cards">
+            <div class="card">
+                <h2>Ламотриджин</h2>
+                <div class="time">Утренний прием</div>
+                <div class="status">
+                    <span>Статус:</span>
+                    <span class="status-badge {% if morning_log.taken %}taken{% else %}not-taken{% endif %}">
+                        {% if morning_log.taken %}✓ Принято{% else %}✗ Не принято{% endif %}
+                    </span>
+                </div>
+                <form method="post" action="{% url 'take_medication' 'morning' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="card-btn" {% if morning_log.taken %}disabled{% endif %}>
+                        {% if morning_log.taken %}Отмечено{% else %}Отметить прием{% endif %}
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Феварин</h2>
+                <div class="time">Вечерний прием</div>
+                <div class="status">
+                    <span>Статус:</span>
+                    <span class="status-badge {% if evening_log.taken %}taken{% else %}not-taken{% endif %}">
+                        {% if evening_log.taken %}✓ Принято{% else %}✗ Не принято{% endif %}
+                    </span>
+                </div>
+                <form method="post" action="{% url 'take_medication' 'evening' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="card-btn" {% if evening_log.taken %}disabled{% endif %}>
+                        {% if evening_log.taken %}Отмечено{% else %}Отметить прием{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="calendar-section">
+            <div class="calendar-header">
+                <h2>Календарь приемов</h2>
+                <p>Март 2026 — Декабрь 2028 • Нажмите на день чтобы отметить</p>
+            </div>
+            {% for month_data in calendar_data %}
+                <div class="month">
+                    <h3>{{ month_data.month_name }} {{ month_data.year }}</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Пн</th><th>Вт</th><th>Ср</th><th>Чт</th><th>Пт</th><th>Сб</th><th>Вс</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for day in month_data.days %}
+                                {% if forloop.counter0|divisibleby:7 %}
+                                    <tr>
+                                {% endif %}
+                                {% if day.empty %}
+                                    <td class="empty-cell"></td>
+                                {% else %}
+                                    <td class="day-cell
+                                        {% if day.both_taken %}both-taken
+                                        {% elif day.morning_taken %}taken-morning
+                                        {% elif day.evening_taken %}taken-evening
+                                        {% endif %}"
+                                        data-date="{{ day.date }}"
+                                        data-morning="{{ day.morning_taken|yesno:'true,false' }}"
+                                        data-evening="{{ day.evening_taken|yesno:'true,false' }}">
+                                        <div class="day-number">{{ day.day }}</div>
+                                        <div class="med-icons">
+                                            <span class="{% if day.morning_taken %}icon-morning-taken{% else %}icon-morning-not{% endif %}">
+                                                {% if day.morning_taken %}✓{% else %}○{% endif %}
+                                            </span>
+                                            <span class="{% if day.evening_taken %}icon-evening-taken{% else %}icon-evening-not{% endif %}">
+                                                {% if day.evening_taken %}✓{% else %}○{% endif %}
+                                            </span>
+                                        </div>
+                                    </td>
+                                {% endif %}
+                                {% if forloop.counter|divisibleby:7 or forloop.last %}
+                                    </tr>
+                                {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Отметить прием</h3>
+            </div>
+            <div class="modal-date" id="modal-date"></div>
+            <div id="modal-buttons"></div>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="messages">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <script>
+        let currentDate = null;
+        let currentMorning = false;
+        let currentEvening = false;
+
+        function showModal(date, morningTaken, eveningTaken) {
+            currentDate = date;
+            currentMorning = morningTaken;
+            currentEvening = eveningTaken;
+
+            const modal = document.getElementById('modal');
+            const modalDate = document.getElementById('modal-date');
+            const modalButtons = document.getElementById('modal-buttons');
+
+            const dateObj = new Date(date);
+            const formattedDate = dateObj.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+            modalDate.textContent = formattedDate;
+
+            modalButtons.innerHTML = `
+                <button class="modal-btn ${morningTaken ? 'modal-btn-danger' : 'modal-btn-primary'}" onclick="toggleMedication('morning', ${!morningTaken})">
+                    🌅 Ламотриджин: ${morningTaken ? 'Отменить' : 'Отметить'}
+                </button>
+                <button class="modal-btn ${eveningTaken ? 'modal-btn-danger' : 'modal-btn-primary'}" onclick="toggleMedication('evening', ${!eveningTaken})">
+                    🌙 Феварин: ${eveningTaken ? 'Отменить' : 'Отметить'}
+                </button>
+            `;
+
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        async function toggleMedication(medType, taken) {
+            try {
+                const response = await fetch('/api/toggle/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        date: currentDate,
+                        med_type: medType,
+                        taken: taken
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    closeModal();
+                    location.reload();
+                } else {
+                    alert('Ошибка: ' + data.error);
+                }
+            } catch (error) {
+                alert('Ошибка при сохранении');
+            }
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        document.querySelectorAll('.day-cell').forEach(cell => {
+            if (!cell.classList.contains('empty-cell')) {
+                cell.addEventListener('click', () => {
+                    const date = cell.dataset.date;
+                    const morning = cell.dataset.morning === 'true';
+                    const evening = cell.dataset.evening === 'true';
+                    showModal(date, morning, evening);
+                });
+            }
+        });
+
+        setTimeout(() => {
+            const messages = document.querySelectorAll('.message');
+            messages.forEach(msg => {
+                setTimeout(() => msg.remove(), 3000);
+            });
+        }, 100);
+
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('modal')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
